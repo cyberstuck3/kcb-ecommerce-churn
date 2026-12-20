@@ -1,73 +1,73 @@
 # E-commerce Customer Churn Classification
 
-Membandingkan empat model klasifikasi (KNN, Naive Bayes, Random Forest, SVM) untuk memprediksi pelanggan e-commerce yang akan berhenti menggunakan layanan (*churn*). Dikerjakan dengan R untuk mata kuliah Kecerdasan Buatan (KCB), Matematika FMIPA Universitas Negeri Yogyakarta (2026).
+This project compares four classification models (KNN, Naive Bayes, Random Forest, and SVM) for predicting which e-commerce customers will stop using the service (*churn*). It was built in R as a group project at Universitas Negeri Yogyakarta (2026).
 
-## Latar belakang masalah
+## Problem
 
-Mendapatkan pelanggan baru jauh lebih mahal daripada mempertahankan pelanggan lama. Kalau perusahaan bisa tahu lebih awal pelanggan mana yang berisiko churn, mereka bisa mengambil tindakan sebelum pelanggan itu pergi.
+Winning a new customer costs far more than keeping an existing one. If a company can spot customers who are likely to churn early, it can act before they leave.
 
-Datanya punya dua masalah utama:
-- **Class imbalance**: perbandingan pelanggan tidak churn dan churn kira-kira 2,6 : 1, sehingga model cenderung menebak kelas mayoritas.
-- **Kualitas data**: 14 kolom punya missing value, dan beberapa variabel transaksi punya banyak outlier.
+The data has two main problems:
+- **Class imbalance.** There are about 2.6 non-churners for every churner, so a model tends to predict the majority class.
+- **Data quality.** 14 columns have missing values, and several transaction variables have many outliers.
 
-## Tujuan
+## Goals
 
-1. Membangun model yang bisa memprediksi apakah seorang pelanggan akan churn.
-2. Membandingkan KNN, Naive Bayes, Random Forest, dan SVM untuk menemukan model terbaik.
-3. Mencari faktor yang paling berpengaruh terhadap churn dan menyusun rekomendasi bisnis dari hasil tersebut.
+1. Build a model that predicts whether a customer will churn.
+2. Compare KNN, Naive Bayes, Random Forest, and SVM to find the best model.
+3. Identify the factors that drive churn the most and turn them into business recommendations.
 
 ## Dataset
 
-[`data/ecommerce_customer_churn_dataset.csv`](data/ecommerce_customer_churn_dataset.csv) adalah *E-commerce Customer Churn Dataset* dari Kaggle, berisi 50.000 baris dan 25 kolom.
+[`data/ecommerce_customer_churn_dataset.csv`](data/ecommerce_customer_churn_dataset.csv) is the *E-commerce Customer Churn Dataset* from Kaggle. It has 50,000 rows and 25 columns.
 
-| Kelompok | Variabel |
+| Group | Variables |
 |---|---|
-| Demografi | Age, Gender, Country, City |
-| Perilaku pengguna | Login_Frequency, Session_Duration_Avg, Pages_Per_Session, Mobile_App_Usage |
-| Transaksi | Total_Purchases, Average_Order_Value, Lifetime_Value, Days_Since_Last_Purchase |
+| Demographics | Age, Gender, Country, City |
+| User behavior | Login_Frequency, Session_Duration_Avg, Pages_Per_Session, Mobile_App_Usage |
+| Transactions | Total_Purchases, Average_Order_Value, Lifetime_Value, Days_Since_Last_Purchase |
 | Engagement | Email_Open_Rate, Social_Media_Engagement_Score, Product_Reviews_Written |
-| Kebiasaan belanja | Cart_Abandonment_Rate, Wishlist_Items, Discount_Usage_Rate, Returns_Rate |
-| Layanan | Customer_Service_Calls |
-| Target | `Churned` (0 = tidak churn, 1 = churn) |
+| Shopping habits | Cart_Abandonment_Rate, Wishlist_Items, Discount_Usage_Rate, Returns_Rate |
+| Customer service | Customer_Service_Calls |
+| Target | `Churned` (0 = stayed, 1 = churned) |
 
-## Metode
+## Method
 
-### 1. Exploratory Data Analysis
-Analisis distribusi target, histogram variabel numerik, boxplot untuk melihat outlier, matriks korelasi, serta pengecekan missing value dan data duplikat. Tidak ada baris duplikat.
+### 1. Exploratory data analysis
+Target distribution, histograms of numeric variables, boxplots for outliers, a correlation matrix, and checks for missing values and duplicates. There are no duplicate rows.
 
 ### 2. Preprocessing
-- **Cleaning**: kolom `City` dihapus karena kategorinya terlalu banyak. Baris yang mengandung NA dihapus (listwise deletion).
-- **Feature engineering**: fitur baru `Avg_Annual_Transactions = Total_Purchases / Membership_Years`.
-- **Outlier**: winsorizing pada persentil 5%–95%.
-- **Encoding**: one-hot encoding untuk variabel kategorik.
-- **Scaling**: normalisasi min-max, wajib untuk model berbasis jarak seperti KNN dan SVM.
-- **Split**: stratified 70% train dan 30% test (`set.seed(123)`).
-- **Imbalance**: SMOTE (K = 5) yang **hanya diterapkan pada data train**, supaya data test tetap mencerminkan distribusi kelas yang asli.
+- **Cleaning.** Drop `City` because it has too many categories. Drop rows that contain NA (listwise deletion).
+- **Feature engineering.** Add `Avg_Annual_Transactions = Total_Purchases / Membership_Years`.
+- **Outliers.** Winsorize at the 5th and 95th percentiles.
+- **Encoding.** One-hot encode categorical variables.
+- **Scaling.** Min-max normalization, required for distance-based models such as KNN and SVM.
+- **Split.** Stratified 70% train, 30% test (`set.seed(123)`).
+- **Imbalance.** SMOTE (K = 5), applied **to the training set only** so the test set keeps the real class distribution.
 
-### 3. Modelling dan tuning
+### 3. Modeling and tuning
 
-| Model | Cara tuning | Parameter terpilih |
+| Model | Tuning | Selected parameters |
 |---|---|---|
-| KNN | Kurva error rate + 10-fold CV (metrik AUC) | K = 3 |
-| Naive Bayes | Bayesian optimization untuk Laplace smoothing (`fL`) dan `adjust` | fL = 1, adjust ≈ 0,57 |
-| Random Forest | Random search dengan 5-fold CV, ntree = 100 | `mtry` terbaik (CV accuracy 91,92%) |
-| SVM (RBF) | Grid search σ × C dengan 5-fold CV (metrik AUC), fitur near-zero variance dibuang dulu | σ = 0,05, C = 5 |
+| KNN | Error rate curve + 10-fold CV (AUC) | K = 3 |
+| Naive Bayes | Bayesian optimization of Laplace smoothing (`fL`) and `adjust` | fL = 1, adjust ≈ 0.57 |
+| Random Forest | Random search with 5-fold CV, ntree = 100 | best `mtry` (CV accuracy 91.92%) |
+| SVM (RBF) | Grid search over σ × C with 5-fold CV (AUC), after dropping near-zero-variance features | σ = 0.05, C = 5 |
 
-### 4. Evaluasi
-Confusion matrix, accuracy, precision, recall, F1-score, dan kurva ROC/AUC, semuanya dihitung pada data test.
+### 4. Evaluation
+Confusion matrix, accuracy, precision, recall, F1-score, and ROC/AUC, all computed on the test set.
 
-## Hasil
+## Results
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 |---|---|---|---|---|
-| KNN (K=3) | 69,63% | 83,38% | 72,64% | 77,70% |
-| Naive Bayes | 63,47% | 69,55% | 63,78% | 66,50% |
-| **Random Forest** | **92,17%** | **93,79%** | **87,74%** | **90,67%** |
-| SVM (RBF) | 84,39% | 75,69% | 62,95% | 68,73% |
+| KNN (K=3) | 69.63% | 83.38% | 72.64% | 77.70% |
+| Naive Bayes | 63.47% | 69.55% | 63.78% | 66.50% |
+| **Random Forest** | **92.17%** | **93.79%** | **87.74%** | **90.67%** |
+| SVM (RBF) | 84.39% | 75.69% | 62.95% | 68.73% |
 
-**Random Forest adalah model terbaik.** Nilainya paling tinggi di keempat metrik, dan recall-nya juga tinggi. Recall penting di kasus churn karena pelanggan churn yang tidak terdeteksi (false negative) paling merugikan perusahaan.
+**Random Forest is the best model.** It scores highest on all four metrics, including recall. Recall matters most for churn, because a churner the model misses (a false negative) is the most costly mistake for the business.
 
-### Faktor paling berpengaruh (variable importance Random Forest)
+### Most important factors (Random Forest variable importance)
 
 1. Customer_Service_Calls
 2. Lifetime_Value
@@ -75,33 +75,33 @@ Confusion matrix, accuracy, precision, recall, F1-score, dan kurva ROC/AUC, semu
 4. Age
 5. Discount_Usage_Rate
 
-Artinya, churn paling dipengaruhi oleh pengalaman dengan layanan pelanggan, nilai kontribusi pelanggan, hambatan saat checkout, profil demografis, dan sensitivitas terhadap harga.
+In short, churn is driven mostly by customer service experience, how much a customer is worth to the business, friction at checkout, demographics, and price sensitivity.
 
-### Rekomendasi bisnis
+### Business recommendations
 
-- **Layanan pelanggan**: pelanggan yang sering menghubungi CS adalah sinyal ketidakpuasan. Percepat respons dan perbaiki cara penanganan keluhan.
-- **Loyalitas**: pelanggan dengan Lifetime Value rendah lebih berisiko churn. Gunakan program reward atau membership untuk mendorong mereka bertransaksi lagi.
-- **Checkout**: Cart Abandonment Rate yang tinggi menandakan ada hambatan. Sederhanakan proses checkout dan kirim pengingat untuk keranjang yang ditinggalkan.
-- **Segmentasi**: sesuaikan strategi pemasaran dengan kelompok usia.
-- **Promosi**: berikan diskon yang dipersonalisasi daripada diskon besar terus-menerus.
+- **Customer service.** Frequent calls to customer service signal dissatisfaction. Respond faster and resolve complaints better.
+- **Loyalty.** Low-lifetime-value customers churn more often. Use rewards or membership programs to bring them back.
+- **Checkout.** A high cart abandonment rate points to friction. Simplify checkout and send reminders about abandoned carts.
+- **Segmentation.** Tailor marketing to age groups.
+- **Promotions.** Offer personalized discounts instead of constant deep discounts.
 
-## Struktur repo
+## Repository structure
 
 ```
-R/kcb_churn_knn_svm.R   EDA, preprocessing, model KNN dan SVM
-data/                       dataset
+R/churn_knn_svm.R   EDA, preprocessing, KNN and SVM models
+data/               dataset
 ```
 
-## Menjalankan
+## How to run
 
-Jadikan folder repo ini sebagai working directory di R/RStudio, lalu jalankan:
+Set the repository root as the working directory in R/RStudio, then run:
 
 ```r
 install.packages(c("ggplot2", "dplyr", "tidyr", "corrplot", "caret",
                    "smotefamily", "class", "pROC", "kernlab"))
-source("R/kcb_churn_knn_svm.R")
+source("R/churn_knn_svm.R")
 ```
 
-## Tim
+## Team
 
-Proyek kelompok: Siti Faltipah Hayani (Random Forest), **Aifa Maladina Ulya** (preprocessing, KNN, SVM), dan Alya Putri Medilasari (EDA, Naive Bayes).
+Group project by Siti Faltipah Hayani (Random Forest), **Aifa Maladina Ulya** (preprocessing, KNN, SVM), and Alya Putri Medilasari (EDA, Naive Bayes).
